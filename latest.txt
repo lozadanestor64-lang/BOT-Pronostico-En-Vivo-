@@ -1,7 +1,45 @@
-⚠️ *PRONÓSTICO NO DISPONIBLE*
-🚫 *NO PUBLICAR*: no hay datos confiables en este momento.
-🕒 Intento: Jue 03/12 22:57 hs
-❗ Motivo: No se pudo consultar Open-Meteo tras 3 intentos: error de red (ReadTimeout)
-📜 Último pronóstico válido: Jue 03/12 19:32 hs (hace 3 h 25 min). Está vencido y solo consta en el historial.
-📁 Archivo: historial/2026-12-03_1932.txt
-🔁 Se reintentará en la próxima ejecución programada.
+🌦️ *PRONÓSTICO NOGOYÁ EN VIVO*
+📅 Vie 04/12 · 🕒 01:08 hs
+━━━━━━━━━━━━━━━━
+🌙 *AHORA: Despejado*
+🌡️ *14°* · ST 12° · 🔺26° 🔻11°
+💧 64% · 🌫️ Rocío 7°
+📊 1024 hPa · 🟢 UV 0,0 (Bajo)
+👁️ 52 km · 💨 8 km/h E · 🌬️ ráf. 13
+━━━━━━━━━━━━━━━━
+🌧️ *LLUVIA (24 h)*
+☀️ Sin lluvia prevista
+━━━━━━━━━━━━━━━━
+🧪 *MODELOS · lluvia 24 h*
+ECMWF: sin lluvia
+GFS: sin lluvia
+ICON: sin lluvia
+GEM: sin lluvia
+✅ Todos coinciden: sin lluvia
+━━━━━━━━━━━━━━━━
+🌅 05:44 · 🌇 19:54
+━━━━━━━━━━━━━━━━
+⏱️ *PRÓXIMAS 24 H*
+*Hoy · Vie 04/12*
+02h 🌙14° 0% · 03h 🌙13° 0% · 04h 🌙12° 0%
+05h 🌙12° 0% · 06h ☀️11° 0% · 07h ☀️14° 0%
+08h ☀️17° 0% · 09h ☀️20° 0% · 10h ☀️22° 0%
+11h ☀️24° 0% · 12h ☀️25° 0% · 13h 🌤️25° 0%
+14h 🌤️26° 0% · 15h 🌤️26° 0% · 16h ☁️26° 0%
+17h ☁️26° 0% · 18h 🌤️26° 0% · 19h ⛅24° 0%
+20h ☁️21° 0% · 21h ☁️21° 0% · 22h ☁️20° 0%
+23h ☁️18° 0%
+*Mañana · Sáb 05/12*
+00h ☁️17° 0% · 01h ☁️17° 0%
+_hora · clima · °C · % lluvia_
+━━━━━━━━━━━━━━━━
+📆 *PRÓXIMOS DÍAS*
+Sáb 05/12 🌦️28°/16° · 💧47% · 2,4 mm
+Dom 06/12 ☁️29°/17° · 💧37%
+Lun 07/12 ☁️33°/19° · 💧2%
+Mar 08/12 🌦️33°/20° · 💧24%
+Mié 09/12 🌦️29°/19° · 💧57% · 1,5 mm
+Jue 10/12 🌧️28°/18° · 💧33% · 7,8 mm
+━━━━━━━━━━━━━━━━
+🔄 Datos 01:00 · ⏳ vigente hasta 04:08
+🌐 Fuente: Open-Meteo.com
