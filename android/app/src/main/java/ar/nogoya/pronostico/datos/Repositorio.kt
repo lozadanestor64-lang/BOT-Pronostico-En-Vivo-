@@ -13,30 +13,63 @@ sealed interface Carga {
 class Repositorio(
     private val fuente: FuenteTexto,
     private val almacen: Almacen,
+    /** Si latest.txt está vencido o falla, se intenta calcular el informe directo desde Open-Meteo. */
+    private val respaldo: FuenteTexto? = null,
     private val reloj: () -> ZonedDateTime = { ZonedDateTime.now(ZONA_NOGOYA) },
 ) {
 
     /**
-     * Descarga latest.txt. Solo los pronósticos válidos se guardan. Si la descarga o la lectura
-     * fallan, se recurre a la última copia guardada, siempre acompañada de un aviso; la vigencia
-     * real del informe la decide la pantalla.
+     * Descarga latest.txt. Si está vencido (el bot no corrió) o no se puede leer, se pide a
+     * Open-Meteo directamente. Solo los pronósticos válidos se guardan. Si todo falla, se recurre
+     * a la última copia guardada, siempre con un aviso; la vigencia real la decide la pantalla.
      */
     fun cargar(): Carga {
-        val motivo = try {
+        var motivo = ""
+        var previo: Carga? = null
+        try {
             val texto = fuente.descargar()
             when (val resultado = ParserLatest.parsear(texto, reloj())) {
                 is ResultadoLatest.Pronostico -> {
                     almacen.guardar(Guardado(texto, Instant.now()))
-                    return Carga.Exito(resultado)
+                    val exito = Carga.Exito(resultado)
+                    if (resultado.informe.vigencia(reloj()) == Vigencia.VIGENTE) return exito
+                    previo = exito
+                    motivo = "El informe de GitHub está vencido."
                 }
-                is ResultadoLatest.NoDisponible -> return Carga.Exito(resultado)
+                is ResultadoLatest.NoDisponible -> {
+                    previo = Carga.Exito(resultado)
+                    motivo = "GitHub no tiene un pronóstico confiable."
+                }
                 is ResultadoLatest.Ilegible ->
-                    "El informe descargado no se pudo leer (${resultado.razon})."
+                    motivo = "El informe descargado no se pudo leer (${resultado.razon})."
             }
         } catch (e: IOException) {
-            "Sin conexión con GitHub (${e.message ?: "error de red"})."
+            motivo = "Sin conexión con GitHub (${e.message ?: "error de red"})."
         }
+
+        val propio = desdeRespaldo()
+        if (propio != null) return propio
+        if (previo != null) return previo
         return desdeGuardado(motivo)
+    }
+
+    private fun desdeRespaldo(): Carga? {
+        val origen = respaldo ?: return null
+        return try {
+            val texto = origen.descargar()
+            when (val resultado = ParserLatest.parsear(texto, reloj())) {
+                is ResultadoLatest.Pronostico -> {
+                    almacen.guardar(Guardado(texto, Instant.now()))
+                    Carga.Exito(
+                        resultado,
+                        aviso = "GitHub no tenía un informe nuevo: se calculó ahora con Open-Meteo.",
+                    )
+                }
+                else -> null
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun desdeGuardado(motivo: String): Carga {

@@ -29,4 +29,25 @@ class Preferencias(contexto: Context) {
     var abrirWhatsApp: Boolean
         get() = prefs.getBoolean("abrir_whatsapp", true)
         set(valor) = prefs.edit().putBoolean("abrir_whatsapp", valor).apply()
+
+    /** Interruptor general de animaciones. */
+    var animaciones: Boolean
+        get() = prefs.getBoolean("anim", true)
+        set(valor) = prefs.edit().putBoolean("anim", valor).apply()
+
+    var animLluvia: Boolean
+        get() = prefs.getBoolean("anim_lluvia", true)
+        set(valor) = prefs.edit().putBoolean("anim_lluvia", valor).apply()
+
+    var animFondo: Boolean
+        get() = prefs.getBoolean("anim_fondo", true)
+        set(valor) = prefs.edit().putBoolean("anim_fondo", valor).apply()
+
+    var animIconos: Boolean
+        get() = prefs.getBoolean("anim_iconos", true)
+        set(valor) = prefs.edit().putBoolean("anim_iconos", valor).apply()
+
+    var animEntrada: Boolean
+        get() = prefs.getBoolean("anim_entrada", true)
+        set(valor) = prefs.edit().putBoolean("anim_entrada", valor).apply()
 }

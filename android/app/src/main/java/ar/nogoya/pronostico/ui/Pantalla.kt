@@ -7,6 +7,10 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +24,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -53,6 +58,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -102,6 +108,11 @@ fun PantallaPrincipal(vm: PronosticoViewModel = viewModel()) {
     var avisos by remember { mutableStateOf(prefs.avisosActivados) }
     var abrirWa by remember { mutableStateOf(prefs.abrirWhatsApp) }
     var ajustes by remember { mutableStateOf(false) }
+    var animOn by remember { mutableStateOf(prefs.animaciones) }
+    var animLluvia by remember { mutableStateOf(prefs.animLluvia) }
+    var animFondo by remember { mutableStateOf(prefs.animFondo) }
+    var animIconos by remember { mutableStateOf(prefs.animIconos) }
+    var animEntrada by remember { mutableStateOf(prefs.animEntrada) }
     val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
         if (concedido) {
             prefs.avisosActivados = true
@@ -147,6 +158,13 @@ fun PantallaPrincipal(vm: PronosticoViewModel = viewModel()) {
     val informe = (estado.resultado as? ResultadoLatest.Pronostico)?.informe
     val vigente = informe != null && informe.vigencia(ahora) == Vigencia.VIGENTE
     val horizontal = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val ambiente = informe?.let { ambienteDe(it.emojiClima) } ?: Ambiente.DESCONOCIDO
+    val ajustesAnim = AjustesAnimacion(
+        lluvia = animOn && animLluvia,
+        fondo = animOn && animFondo,
+        iconos = animOn && animIconos,
+        entrada = animOn && animEntrada,
+    )
 
     // Copiar y compartir se revalidan al tocar: nunca se publica un informe vencido.
     fun conInformeVigente(accion: (Informe) -> Unit) {
@@ -164,25 +182,65 @@ fun PantallaPrincipal(vm: PronosticoViewModel = viewModel()) {
         if (abrirWa) abrirWhatsApp(contexto)
     }
 
-    CompositionLocalProvider(LocalContentColor provides Color.White) {
+    CompositionLocalProvider(
+        LocalContentColor provides Color.White,
+        LocalAnimaciones provides ajustesAnim,
+    ) {
+        val tinte by animateColorAsState(degradado(ambiente)[0], tween(1500), label = "tinte")
         Box(
             Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF0A1020), Color(0xFF12203D))))
-                .systemBarsPadding()
         ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(tinte.copy(alpha = 0.45f), Color.Transparent)))
+            )
+            if (ajustesAnim.fondo) FondoAnimado(ambiente)
+            if (ajustesAnim.lluvia && (ambiente == Ambiente.LLUVIA || ambiente == Ambiente.TORMENTA)) {
+                CapaLluvia(tormenta = ambiente == Ambiente.TORMENTA)
+            }
+            Box(Modifier.fillMaxSize().systemBarsPadding()) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { Encabezado(informe) }
-                    TextButton(onClick = { ajustes = !ajustes }) { Text("⚙️", fontSize = 22.sp) }
+                    val giro by animateFloatAsState(if (ajustes) 90f else 0f, tween(400), label = "giro")
+                    TextButton(onClick = { ajustes = !ajustes }) {
+                        Text("⚙️", fontSize = 22.sp, modifier = Modifier.graphicsLayer { rotationZ = giro })
+                    }
                 }
                 if (ajustes) {
+                    Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                     FilaAjuste("🔔 Avisos y alertas de lluvia", avisos) { marcado ->
                         if (marcado) activarAvisos() else desactivarAvisos()
                     }
                     FilaAjuste("📲 Abrir WhatsApp después de copiar", abrirWa) { marcado ->
                         abrirWa = marcado
                         prefs.abrirWhatsApp = marcado
+                    }
+                    FilaAjuste("🎞️ Animaciones", animOn) { marcado ->
+                        animOn = marcado
+                        prefs.animaciones = marcado
+                    }
+                    if (animOn) {
+                        FilaAjuste("🌧️ Lluvia animada", animLluvia, sangria = 20.dp) { marcado ->
+                            animLluvia = marcado
+                            prefs.animLluvia = marcado
+                        }
+                        FilaAjuste("🌤️ Fondo (nubes, sol, estrellas)", animFondo, sangria = 20.dp) { marcado ->
+                            animFondo = marcado
+                            prefs.animFondo = marcado
+                        }
+                        FilaAjuste("✨ Iconos y números", animIconos, sangria = 20.dp) { marcado ->
+                            animIconos = marcado
+                            prefs.animIconos = marcado
+                        }
+                        FilaAjuste("🪄 Entrada de tarjetas", animEntrada, sangria = 20.dp) { marcado ->
+                            animEntrada = marcado
+                            prefs.animEntrada = marcado
+                        }
+                    }
                     }
                 }
                 if (estado.cargando) {
@@ -200,6 +258,7 @@ fun PantallaPrincipal(vm: PronosticoViewModel = viewModel()) {
                     onCopiarCompleto = { conInformeVigente { i -> copiarYAbrir(i.textoOriginal) } },
                     onCompartir = { conInformeVigente { i -> compartirTexto(contexto, i.textoOriginal) } },
                 )
+            }
             }
         }
     }
@@ -336,10 +395,11 @@ private fun Banner(texto: String, color: Color) {
 }
 
 @Composable
-private fun Tarjeta(contenido: @Composable ColumnScope.() -> Unit) {
+private fun Tarjeta(indice: Int = 3, contenido: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
+            .entrada(indice)
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White.copy(alpha = 0.08f))
             .padding(16.dp),
@@ -365,9 +425,15 @@ private fun TarjetaNoDisponible(resultado: ResultadoLatest.NoDisponible) {
 @Composable
 private fun Hero(informe: Informe, atenuado: Boolean) {
     val colores = degradado(ambienteDe(informe.emojiClima))
+    val fase = rememberFase(4000)
+    val conIconos = LocalAnimaciones.current.iconos
+    var objetivo by remember { mutableStateOf(if (conIconos) 0 else informe.temperatura) }
+    LaunchedEffect(informe.temperatura) { objetivo = informe.temperatura }
+    val temperaturaMostrada by animateIntAsState(objetivo, tween(1100), label = "temperatura")
     Box(
         Modifier
             .fillMaxWidth()
+            .entrada(0)
             .alpha(if (atenuado) 0.55f else 1f)
             .clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(colores))
@@ -375,10 +441,10 @@ private fun Hero(informe: Informe, atenuado: Boolean) {
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(informe.emojiClima, fontSize = 60.sp)
+                EmojiAnimado(informe.emojiClima, 60.sp, fase)
                 Spacer(Modifier.width(16.dp))
                 Column {
-                    Text("${informe.temperatura}°", fontSize = 64.sp, fontWeight = FontWeight.Bold)
+                    Text("${temperaturaMostrada}°", fontSize = 64.sp, fontWeight = FontWeight.Bold)
                     Text(informe.descripcion, fontSize = 18.sp)
                 }
             }
@@ -417,9 +483,9 @@ private fun Metricas(informe: Informe, columnas: Int) {
     val lista = metricas(informe)
     if (lista.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        lista.chunked(columnas).forEach { fila ->
+        lista.chunked(columnas).forEachIndexed { numeroFila, fila ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                fila.forEach { metrica -> TarjetaMetrica(metrica, Modifier.weight(1f)) }
+                fila.forEach { metrica -> TarjetaMetrica(metrica, Modifier.weight(1f), 1 + numeroFila) }
                 repeat(columnas - fila.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -427,9 +493,10 @@ private fun Metricas(informe: Informe, columnas: Int) {
 }
 
 @Composable
-private fun TarjetaMetrica(metrica: Metrica, modifier: Modifier) {
+private fun TarjetaMetrica(metrica: Metrica, modifier: Modifier, indice: Int = 1) {
     Column(
         modifier
+            .entrada(indice)
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White.copy(alpha = 0.08f))
             .padding(14.dp)
@@ -445,8 +512,13 @@ private fun TarjetaLluvia(informe: Informe) {
     val hayDatos = informe.sinLluvia || informe.probLluviaMax != null || informe.lluviaMm != null ||
         informe.chaparrones != null || informe.tormentas != null
     if (!hayDatos) return
-    Tarjeta {
-        Text("🌧️ Lluvia · próximas 24 h", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Tarjeta(4) {
+        val fase = rememberFase(4000)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            EmojiAnimado("🌧️", 20.sp, fase)
+            Spacer(Modifier.width(6.dp))
+            Text("Lluvia · próximas 24 h", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
         if (informe.sinLluvia) {
             Text("☀️ Sin lluvia prevista", fontSize = 15.sp)
         } else {
@@ -463,7 +535,11 @@ private fun TarjetaLluvia(informe: Informe) {
 
 @Composable
 private fun BarraProbabilidad(porcentaje: Int) {
-    val fraccion = porcentaje.coerceIn(0, 100) / 100f
+    val meta = porcentaje.coerceIn(0, 100) / 100f
+    val animada = LocalAnimaciones.current.iconos
+    var objetivo by remember { mutableStateOf(if (animada) 0f else meta) }
+    LaunchedEffect(meta) { objetivo = meta }
+    val fraccion by animateFloatAsState(objetivo, tween(1200), label = "probabilidad")
     Box(
         Modifier
             .fillMaxWidth()
@@ -502,16 +578,17 @@ private fun TarjetaSol(informe: Informe) {
 @Composable
 private fun FranjaHoras(horas: List<HoraPrevista>) {
     if (horas.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val fase = rememberFase(4000)
+    Column(Modifier.entrada(6), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("⏱️ Próximas 24 horas · desliza →", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(horas) { hora -> TarjetaHora(hora) }
+            itemsIndexed(horas) { indice, hora -> TarjetaHora(hora, fase, indice) }
         }
     }
 }
 
 @Composable
-private fun TarjetaHora(hora: HoraPrevista) {
+private fun TarjetaHora(hora: HoraPrevista, fase: androidx.compose.runtime.State<Float>, indice: Int) {
     val lluvioso = (hora.probLluvia ?: 0) >= 40
     val fondo = if (lluvioso) AZUL.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.08f)
     val etiquetaDia = etiquetaCorta(hora.dia)
@@ -531,7 +608,7 @@ private fun TarjetaHora(hora: HoraPrevista) {
             color = if (esHoy) Color.White.copy(alpha = 0.6f) else AMBAR_CLARO,
         )
         Text("${hora.hora.toString().padStart(2, '0')}h", fontSize = 13.sp, modifier = Modifier.alpha(0.8f))
-        Text(hora.emoji, fontSize = 28.sp)
+        EmojiAnimado(hora.emoji, 28.sp, fase, desfase = indice * 0.07f)
         Text(hora.temperatura?.let { "$it°" } ?: "s/d", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text(hora.probLluvia?.let { "💧$it%" } ?: "💧–", fontSize = 12.sp)
     }
@@ -557,7 +634,15 @@ private fun BarraAcciones(
                 enabled = !cargando,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 6.dp),
-            ) { Text("🔄 Actualizar", fontSize = 14.sp, maxLines = 1) }
+            ) {
+                val giro = rememberFase(900)
+                Text(
+                    "🔄",
+                    fontSize = 14.sp,
+                    modifier = Modifier.graphicsLayer { rotationZ = if (cargando) giro.value * 360f else 0f },
+                )
+                Text(" Actualizar", fontSize = 14.sp, maxLines = 1)
+            }
             FilledTonalButton(
                 onClick = onCompartir,
                 enabled = puedePublicar,
@@ -590,9 +675,14 @@ private fun BarraAcciones(
 }
 
 @Composable
-private fun FilaAjuste(texto: String, activado: Boolean, alCambiar: (Boolean) -> Unit) {
+private fun FilaAjuste(
+    texto: String,
+    activado: Boolean,
+    sangria: androidx.compose.ui.unit.Dp = 0.dp,
+    alCambiar: (Boolean) -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 4.dp),
+        Modifier.fillMaxWidth().padding(start = sangria, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(texto, fontSize = 14.sp, modifier = Modifier.weight(1f).alpha(0.9f))
@@ -608,7 +698,18 @@ private fun GraficoHoras(horas: List<HoraPrevista>) {
     val maximo = temperaturas.max()
     Tarjeta {
         Text("📈 Temperatura y lluvia · 24 h", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        val crecer = remember { androidx.compose.animation.core.Animatable(0f) }
+        val conAnim = LocalAnimaciones.current.iconos
+        LaunchedEffect(conAnim) {
+            if (conAnim) {
+                crecer.snapTo(0f)
+                crecer.animateTo(1f, tween(1400))
+            } else {
+                crecer.snapTo(1f)
+            }
+        }
         Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+            val avance = crecer.value
             val ancho = size.width
             val alto = size.height
             val zonaLinea = alto * 0.68f
@@ -625,7 +726,7 @@ private fun GraficoHoras(horas: List<HoraPrevista>) {
             val anchoBarra = paso * 0.6f
             horas.forEachIndexed { indice, hora ->
                 val prob = (hora.probLluvia ?: 0).coerceIn(0, 100)
-                val altoBarra = alturaBarras * prob / 100f
+                val altoBarra = alturaBarras * prob / 100f * avance
                 drawRect(
                     color = AZUL.copy(alpha = 0.55f),
                     topLeft = Offset(xDe(indice) - anchoBarra / 2f, alto - altoBarra),
@@ -650,11 +751,15 @@ private fun GraficoHoras(horas: List<HoraPrevista>) {
             for (indice in 0 until horas.size - 1) {
                 val a = horas[indice].temperatura
                 val b = horas[indice + 1].temperatura
-                if (a != null && b != null) {
+                val tramo = (avance * (horas.size - 1) - indice).coerceIn(0f, 1f)
+                if (a != null && b != null && tramo > 0f) {
                     drawLine(
                         color = AMBAR_CLARO,
                         start = Offset(xDe(indice), yDe(a)),
-                        end = Offset(xDe(indice + 1), yDe(b)),
+                        end = Offset(
+                            xDe(indice) + (xDe(indice + 1) - xDe(indice)) * tramo,
+                            yDe(a) + (yDe(b) - yDe(a)) * tramo,
+                        ),
                         strokeWidth = 5f,
                         cap = StrokeCap.Round,
                     )
@@ -662,7 +767,9 @@ private fun GraficoHoras(horas: List<HoraPrevista>) {
             }
             horas.forEachIndexed { indice, hora ->
                 hora.temperatura?.let { t ->
-                    drawCircle(color = AMBAR_CLARO, radius = 5f, center = Offset(xDe(indice), yDe(t)))
+                    if (indice <= avance * (horas.size - 1)) {
+                        drawCircle(color = AMBAR_CLARO, radius = 5f, center = Offset(xDe(indice), yDe(t)))
+                    }
                 }
             }
         }

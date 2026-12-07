@@ -16,7 +16,7 @@ android {
         targetSdk = 34
         // El workflow pasa -PversionCode=<número de ejecución> para poder actualizar la app.
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = "1.4.0"
+        versionName = "1.5.0"
         buildConfigField("String", "URL_LATEST", "\"$urlLatest\"")
     }
 
@@ -66,6 +66,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.06.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
 
     implementation("androidx.core:core-ktx:1.13.1")

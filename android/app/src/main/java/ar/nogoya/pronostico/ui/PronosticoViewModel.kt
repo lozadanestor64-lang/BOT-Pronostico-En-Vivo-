@@ -7,6 +7,7 @@ import ar.nogoya.pronostico.BuildConfig
 import ar.nogoya.pronostico.datos.AlmacenPrefs
 import ar.nogoya.pronostico.datos.Carga
 import ar.nogoya.pronostico.datos.FuenteHttp
+import ar.nogoya.pronostico.datos.FuenteOpenMeteo
 import ar.nogoya.pronostico.datos.Repositorio
 import ar.nogoya.pronostico.datos.ResultadoLatest
 import ar.nogoya.pronostico.widget.PronosticoWidget
@@ -32,6 +33,7 @@ class PronosticoViewModel(application: Application) : AndroidViewModel(applicati
     private val repositorio = Repositorio(
         fuente = FuenteHttp(BuildConfig.URL_LATEST),
         almacen = AlmacenPrefs(application),
+        respaldo = FuenteOpenMeteo(),
     )
 
     private val app: Application = application

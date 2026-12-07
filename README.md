@@ -49,6 +49,14 @@ App nativa (Kotlin + Jetpack Compose) en `android/`. **No genera el pronóstico:
 - Sin conexión muestra la última copia guardada, marcada con su antigüedad; nunca la presenta como actual si está vencida.
 - Si cambias el nombre del repo o la rama, edita `urlLatest` en `android/app/build.gradle.kts`.
 
+### 🔄 Respaldo si el bot se atrasa (v1.5)
+
+GitHub Actions a veces retrasa o salta las ejecuciones programadas, y `latest.txt` puede quedar viejo. Si el informe de GitHub está **vencido**, la app consulta **Open-Meteo directamente** y arma el mismo texto en el teléfono (con las mismas validaciones de frescura). Así **Actualizar** siempre trae datos nuevos. Si tampoco hay conexión con Open-Meteo, se muestra el informe vencido marcado como tal; nunca se presenta como actual.
+
+### 🎞️ Animaciones (v1.5)
+
+Lluvia que cae (con rayos en tormenta), nubes que pasan, sol que respira, estrellas que titilan, iconos del clima con movimiento, temperatura que sube al abrir y tarjetas que entran escalonadas. En ⚙️ → **Animaciones** se apagan todas, o se elige una por una: lluvia, fondo, iconos y números, entrada de tarjetas.
+
 ### ✂️ Versión corta para el Estado
 
 El texto completo mide unos 1.500 caracteres y, según creo, el Estado de texto de WhatsApp admite unos 700 (compruébalo en tu teléfono). El botón **Copiar corto** genera una versión de unos 400 caracteres con lo esencial: clima actual, viento, lluvia, tormentas y una hora cada tres. Si no entrara, la app quita detalle (chaparrones y horas intermedias), nunca inventa datos. **Copiar completo** sigue copiando todo el texto.
