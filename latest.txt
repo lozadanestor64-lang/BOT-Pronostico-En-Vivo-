@@ -1,47 +1,45 @@
 🌦️ *PRONÓSTICO NOGOYÁ EN VIVO*
-📅 Mié 30/12 · 🕒 10:34 hs
+📅 Mié 30/12 · 🕒 18:00 hs
 ━━━━━━━━━━━━━━━━
-☁️ *AHORA: Nublado*
-🌡️ *26°* · ST 30° · 🔺27° 🔻17°
-💧 83% · 🌫️ Rocío 23°
-📊 1005 hPa · 🟢 UV 2,0 (Bajo)
-👁️ 37 km · 💨 16 km/h SO · 🌬️ ráf. 31
+🌤️ *AHORA: Mayormente despejado*
+🌡️ *22°* · ST 20° · 🔺24° 🔻16°
+💧 60% · 🌫️ Rocío 14°
+📊 1013 hPa · 🟡 UV 3,2 (Moderado)
+👁️ 49 km · 💨 23 km/h S · 🌬️ ráf. 48
 ━━━━━━━━━━━━━━━━
 🌧️ *LLUVIA (24 h)*
-☔ Prob. máx. 80% · 💦 1,2 mm
-🌦️ Chaparrones: hoy 12h–14h (0,8 mm)
-⛈️ Tormentas: hoy 12h
+☀️ Sin lluvia prevista
 ━━━━━━━━━━━━━━━━
 🧪 *MODELOS · lluvia 24 h*
 ECMWF: sin lluvia
-GFS: hoy 11h–13h (1,7 mm)
-ICON: hoy 11h–13h (5,3 mm)
-GEM: hoy 15h (0,9 mm)
-⚠️ Sin acuerdo entre modelos
+GFS: sin lluvia
+ICON: sin lluvia
+GEM: sin lluvia
+✅ Todos coinciden: sin lluvia
 ━━━━━━━━━━━━━━━━
 🌅 05:53 · 🌇 20:08
 ━━━━━━━━━━━━━━━━
 ⏱️ *PRÓXIMAS 24 H*
 *Hoy · Mié 30/12*
-11h ☁️27° 52% · 12h ⛈️26° 47% · 13h 🌦️24° 57%
-14h 🌦️25° 75% · 15h ☁️25° 80% · 16h ☁️23° 61%
-17h ⛅23° 30% · 18h 🌤️22° 6% · 19h 🌤️21° 0%
-20h 🌤️20° 0% · 21h 🌙19° 0% · 22h 🌙18° 0%
-23h 🌙17° 0%
+19h ☀️21° 0% · 20h ☀️20° 0% · 21h 🌙19° 0%
+22h 🌙18° 0% · 23h 🌙17° 0%
 *Mañana · Jue 31/12*
 00h 🌙16° 0% · 01h 🌙15° 0% · 02h 🌙14° 0%
 03h 🌙14° 0% · 04h 🌙13° 0% · 05h 🌙13° 0%
 06h ☀️12° 0% · 07h ☀️14° 0% · 08h ☀️16° 0%
-09h ☀️18° 0% · 10h ☀️19° 0%
+09h ☀️19° 0% · 10h ☀️20° 0% · 11h ☀️21° 0%
+12h ☀️22° 0% · 13h ☀️23° 0% · 14h ☀️24° 0%
+15h ☀️24° 0% · 16h ☀️24° 0% · 17h ☀️24° 0%
+18h ☀️24° 0%
 _hora · clima · °C · % lluvia_
 ━━━━━━━━━━━━━━━━
 📆 *PRÓXIMOS DÍAS*
 Jue 31/12 ☀️24°/12° · 💧0%
-Vie 01/01 ☁️27°/14° · 💧2%
-Sáb 02/01 ☁️29°/17° · 💧2%
-Dom 03/01 🌦️26°/19° · 💧32% · 1,2 mm
-Lun 04/01 🌦️30°/20° · 💧24% · 1,5 mm
-Mar 05/01 ⛈️31°/21° · 💧18%
+Vie 01/01 ☁️27°/14° · 💧0%
+Sáb 02/01 ☁️28°/17° · 💧2%
+Dom 03/01 🌦️27°/20° · 💧50%
+Lun 04/01 🌦️30°/21° · 💧27% · 1,5 mm
+Mar 05/01 🌤️30°/20° · 💧18%
 ━━━━━━━━━━━━━━━━
-🔄 Datos 10:30 · ⏳ vigente hasta 13:34
+🔄 Datos 18:00 · ⏳ vigente hasta 21:00
 🌐 Fuente: Open-Meteo.com
